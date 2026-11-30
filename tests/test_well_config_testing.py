@@ -7,6 +7,16 @@ from scripts import well_config_testing as runner
 
 
 @pytest.mark.parametrize(
+    ("t_end", "years"),
+    [(9.467e8, "30"), (1.578e9, "50"), (12.5 * 365.25 * 24 * 60 * 60, "12.5")],
+)
+def test_outflow_filename_uses_configured_end_time(t_end: float, years: str) -> None:
+    assert runner._outflow_filename("doublet", -9.81, False, t_end) == (
+        f"outflow_doublet_grav_noTEcool_{years}years.log"
+    )
+
+
+@pytest.mark.parametrize(
     ("arguments", "expected"),
     [
         (["--setup", "all", "--cases", "all"], ["doublet", "five-spot", "winerack"]),
@@ -24,7 +34,10 @@ def test_setup_selection_runs_all_cases(
         config = {
             "mesh": {"file": "example.msh"},
             "material": {"solid": {"b_BB": [1]}},
-            "simulation": {"output_directory": str(tmp_path / key)},
+            "simulation": {
+                "output_directory": str(tmp_path / "outputs" / key),
+                "t_end": 1.578e9 if key == "doublet" else 9.467e8,
+            },
         }
         config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
         setups[key] = {"name": key, "config": config_path}
@@ -36,9 +49,12 @@ def test_setup_selection_runs_all_cases(
         cfg = yaml.safe_load((config_dir / config_name).read_text(encoding="utf-8"))
         output = Path(cfg["simulation"]["output_directory"])
         calls.append((output.name, cfg["simulation"]["gravity"], "b_BB" in cfg["material"]["solid"]))
-        (output / Path(config_name).stem).mkdir(parents=True)
+        run_output = output / Path(config_name).stem
+        run_output.mkdir(parents=True)
+        (run_output / "outflow.log").write_text("outflow data", encoding="utf-8")
 
     monkeypatch.setattr(runner, "SETUPS", setups)
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
     monkeypatch.setattr(runner, "main", fake_main)
     monkeypatch.setattr(sys, "argv", ["well_config_testing.py", *arguments])
     runner.main_cli()
@@ -48,9 +64,44 @@ def test_setup_selection_runs_all_cases(
         for key in expected
         for gravity, cooling in [(case["gravity"], case["te_cooling"]) for case in runner.CASE_DEFS]
     ]
+    pattern_names = {"doublet": "doublet", "five-spot": "5spot", "winerack": "winerack"}
     for key in expected:
-        for case in runner.CASE_DEFS:
-            assert (tmp_path / key / runner._output_subfolder(case["title"])).is_dir()
+        years = "50" if key == "doublet" else "30"
+        for case, suffix in zip(
+            runner.CASE_DEFS, ("nograv_TEcool", "nograv_noTEcool", "grav_TEcool"), strict=True
+        ):
+            case_dir = tmp_path / "outputs" / key / runner._output_subfolder(case["title"])
+            log = case_dir / f"outflow_{pattern_names[key]}_{suffix}_{years}years.log"
+            assert log.read_text(encoding="utf-8") == "outflow data"
+            assert (tmp_path / "outputs" / "outflow_logs" / log.name).read_text(
+                encoding="utf-8"
+            ) == "outflow data"
+            assert not (case_dir / "outflow.log").exists()
+
+
+def test_collect_outflow_logs_copies_existing_files_and_overwrites_duplicates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    outputs = tmp_path / "outputs"
+    first = outputs / "a"
+    second = outputs / "b" / "nested"
+    destination = outputs / "outflow_logs"
+    for directory in (first, second, destination):
+        directory.mkdir(parents=True)
+    (first / "outflow.log").write_text("first", encoding="utf-8")
+    (second / "outflow.log").write_text("second", encoding="utf-8")
+    (first / "outflow_doublet_nograv_TEcool_50years.log").write_text("named", encoding="utf-8")
+    (first / "run.log").write_text("not an outflow log", encoding="utf-8")
+    (destination / "outflow.log").write_text("old copy", encoding="utf-8")
+
+    runner._collect_outflow_logs()
+    runner._collect_outflow_logs()
+
+    assert (destination / "outflow.log").read_text(encoding="utf-8") == "second"
+    assert (destination / "outflow_doublet_nograv_TEcool_50years.log").read_text(encoding="utf-8") == "named"
+    assert not (destination / "run.log").exists()
+    assert (first / "outflow.log").read_text(encoding="utf-8") == "first"
 
 
 def test_invalid_setup_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -114,10 +165,11 @@ def test_case_selection_filters_runs(tmp_path: Path, monkeypatch: pytest.MonkeyP
     config = {
         "mesh": {"file": "example.msh"},
         "material": {"solid": {"b_BB": [1]}},
-        "simulation": {"output_directory": str(tmp_path / "doublet")},
+        "simulation": {"output_directory": str(tmp_path / "doublet"), "t_end": 1.578e9},
     }
     config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
     monkeypatch.setattr(runner, "SETUPS", {"doublet": {"name": "doublet", "config": config_path}})
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["well_config_testing.py", "--setup", "doublet", "--cases", "1,3"])
 
     calls: list[float] = []
@@ -126,7 +178,9 @@ def test_case_selection_filters_runs(tmp_path: Path, monkeypatch: pytest.MonkeyP
         assert verbosity == "lite"
         cfg = yaml.safe_load((config_dir / config_name).read_text(encoding="utf-8"))
         calls.append(cfg["simulation"]["gravity"])
-        (tmp_path / "doublet" / Path(config_name).stem).mkdir(parents=True)
+        run_output = tmp_path / "doublet" / Path(config_name).stem
+        run_output.mkdir(parents=True)
+        (run_output / "outflow.log").write_text("outflow data", encoding="utf-8")
 
     monkeypatch.setattr(runner, "main", fake_main)
     runner.main_cli()

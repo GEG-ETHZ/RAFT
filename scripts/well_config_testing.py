@@ -19,6 +19,12 @@ Outputs are written under:
       2 (no gravity w/o TE cooling)/
       3 (gravity and TE cooling)/
 
+Each case's outflow log is named outflow_<pattern>_<gravity>_<cooling>_<years>years.log.
+The year value comes from simulation.t_end in seconds, using 365.25 days per year
+and three significant figures.
+After all selected cases finish, outflow logs anywhere under outputs/ are copied
+into outputs/outflow_logs/. Duplicate filenames are overwritten in sorted path order.
+
 Run with:
     uv run python scripts/well_config_testing.py
 
@@ -116,6 +122,25 @@ def _output_subfolder(title: str) -> str:
     return title.replace("/", "-")
 
 
+def _outflow_filename(setup_key: str, gravity: float, te_cooling: bool, t_end: float) -> str:
+    """Return the case-specific outflow filename."""
+    pattern = "5spot" if setup_key == "five-spot" else setup_key
+    gravity_label = "grav" if gravity else "nograv"
+    cooling_label = "TEcool" if te_cooling else "noTEcool"
+    years = t_end / (365.25 * 24 * 60 * 60)
+    return f"outflow_{pattern}_{gravity_label}_{cooling_label}_{years:.3g}years.log"
+
+
+def _collect_outflow_logs() -> None:
+    """Copy outflow logs from the outputs tree into one folder."""
+    outputs = ROOT / "outputs"
+    destination = outputs / "outflow_logs"
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in sorted(outputs.rglob("outflow*.log")):
+        if destination not in path.parents and path.is_file():
+            shutil.copy2(path, destination / path.name)
+
+
 def _prompt_setup() -> str:
     """Ask the user which well pattern to run."""
     choices = list(SETUPS)
@@ -179,9 +204,9 @@ def run_all_cases(
     verbosity: Verbosity = "lite", setup_choice: SetupChoice = "all", cases: list[CaseNumber] | None = None
 ) -> None:
     """Run all requested cases for each well-pattern setup."""
-    setups = SETUPS.values() if setup_choice == "all" else [SETUPS[setup_choice]]
+    setups = SETUPS.items() if setup_choice == "all" else [(setup_choice, SETUPS[setup_choice])]
     selected_cases = set(cases) if cases is not None else set(range(1, len(CASE_DEFS) + 1))
-    for setup in setups:
+    for setup_key, setup in setups:
         setup_name = setup["name"]
         setup_config = setup["config"]
         with setup_config.open(encoding="utf-8") as f:
@@ -208,12 +233,16 @@ def run_all_cases(
                 print(f"\nRunning {setup_name} case: {title}")
                 main(config_name=cfg_path.name, config_dir=tmp_path, verbosity=verbosity)
                 src = output_root / run_name
+                filename = _outflow_filename(setup_key, gravity, te_cooling, cfg["simulation"]["t_end"])
+                (src / "outflow.log").rename(src / filename)
                 dst = output_root / _output_subfolder(title)
                 if dst.exists():
                     shutil.rmtree(dst)
                 src.replace(dst)
 
         print(f"\nCompleted {setup_name}. Outputs written to: {output_root}")
+
+    _collect_outflow_logs()
 
 
 def main_cli() -> None:
