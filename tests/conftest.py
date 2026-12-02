@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from geg_raft import postprocessing
+from urson import postprocessing
 
 
 @pytest.fixture(autouse=True)

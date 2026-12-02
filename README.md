@@ -1,6 +1,6 @@
-# RAFT 0.2.1 — Reservoir Analysis for TANGO
+# URSON 0.3.0 — Underground Reservoir Simulator with Open-source Numerics
 
-A finite element method (FEM) simulator for coupled subsurface fluid flow and heat transport in geothermal reservoirs, specifically developed for native coupling with TANGO.
+A finite element method (FEM) simulator for coupled subsurface fluid flow and heat transport in geothermal reservoirs.
 
  Physical processes include:
  - Fluid flow
@@ -52,13 +52,13 @@ A finite element method (FEM) simulator for coupled subsurface fluid flow and he
 
 
 ### Installation
-RAFT is published on PyPI as `geg-raft`:
+URSON is published on PyPI as `urson`:
 ```
-pip install geg-raft
+pip install urson
 ```
 and imported as:
 ```python
-import geg_raft as raft
+import urson
 ```
 
 For development:
@@ -77,11 +77,11 @@ This builds the Sphinx HTML docs (including this README and [theory.md](theory.m
 ## Running the simulation
 Run a simulation by passing a config file name:
 ```
-uv run -m geg_raft **config file name** **options**
+uv run -m urson **config file name** **options**
 ```
 For example, to run the example config with one progress line per timestep:
 ```
-uv run -m geg_raft config_example --verbosity lite
+uv run -m urson config_example --verbosity lite
 ```
 
 The config name may be given with or without its `.yaml` extension, and is looked up in the `config/` directory unless `--config-dir` points elsewhere. The mesh file named under `mesh: file:` is read from the same directory. Running without a config name prints the help.
@@ -115,7 +115,7 @@ Output steps are every `output_frequency` accepted timesteps, starting from the 
 Meshes are made with [Gmsh](https://Gmsh.info/), by hand or with the generator described under [Mesh generation](#mesh-generation), and must be exported as `.msh` files in Version 2 ASCII format. Gmsh requires a separate download and installation.
 
 ## Theory
-RAFT idealizes the subsurface as a continuous, fully-saturated, single-phase porous medium and solves a coupled thermo-hydraulic (pressure/temperature) finite element problem with a compressible, pressure- and temperature-dependent fluid equation of state. The governing equations, fluid EOS, finite element discretization, fracture coupling, mesh cutting algorithm, stabilization, and time-integration schemes are documented in [theory.md](theory.md).
+URSON idealizes the subsurface as a continuous, fully-saturated, single-phase porous medium and solves a coupled thermo-hydraulic (pressure/temperature) finite element problem with a compressible, pressure- and temperature-dependent fluid equation of state. The governing equations, fluid EOS, finite element discretization, fracture coupling, mesh cutting algorithm, stabilization, and time-integration schemes are documented in [theory.md](theory.md).
 
 ## Configuration Parameters
 
@@ -211,7 +211,7 @@ Each well specification requires two fields:
 
 Wells that share physical nodes in the mesh are automatically connected. Thus, perforation intervals or branching wells can be specified by having the wells share start or end points.
 
-**Mesh sizing:** when the mesh is built with [raft_to_geo](#mesh-generation), `mesh.sizing.well` sets the element size around the wells, in the same profile form as `frac` and `bc`:
+**Mesh sizing:** when the mesh is built with [urson_to_geo](#mesh-generation), `mesh.sizing.well` sets the element size around the wells, in the same profile form as `frac` and `bc`:
 
 ```yaml
 mesh:
@@ -226,9 +226,9 @@ Hydraulic and thermal properties (`diameter`, `perforation_conductance`, `heat_t
 
 ### `material`
 
-> **CONSISTENT UNITS**: In general, RAFT does not require any specific units, so long as the units are internally consistent. For example, lengths can be specified in feet, timesteps in months, temperature in Farenheit, and energy in J, so long as the thermal conductivity is then specified in J/ft/month/F. The exception this comes when using the real equation of state for the fluid or the viscosity correlations, in which case standard SI units of m, s, kg, J, K, and Pa **must** be used.
+> **CONSISTENT UNITS**: In general, URSON does not require any specific units, so long as the units are internally consistent. For example, lengths can be specified in feet, timesteps in months, temperature in Farenheit, and energy in J, so long as the thermal conductivity is then specified in J/ft/month/F. The exception this comes when using the real equation of state for the fluid or the viscosity correlations, in which case standard SI units of m, s, kg, J, K, and Pa **must** be used.
 
-* **`solid`**: Rock mass properties. Rock mass properties are defined per region. If regions are defined, RAFT expects a list with a number of entries equal to the number of regions. Region numbers correspond to property indices.
+* **`solid`**: Rock mass properties. Rock mass properties are defined per region. If regions are defined, URSON expects a list with a number of entries equal to the number of regions. Region numbers correspond to property indices.
   * **`bulk_mod`** *(float, default: `20.0e9`)*: Solid bulk modulus in Pascals ($\text{Pa}$).
   * **`density`** *(float, default: `2600.0`)*: Rock density in $\text{kg/m}^3$.
   * **`therm_cond`** *(float or list, default: `3.0`)*: Rock thermal conductivity in $\text{W/m}\cdot\text{K}$. Can be a scalar for isotropic conductivity, or a list of length equal to the dimensions for anisotropic conductivity (e.g. `[3.0, 2.0, 0.1]`). For anisotropic properties, the list corresponds to the local x, y, z axes which can be rotated with `rotation_x/y/z`.
@@ -354,13 +354,13 @@ A group with only `hydraulics` affects pressure alone; a group with only `therma
 * `function`: `"table"`
   * Accepts a series of times and values, linearly interpolating between them. 0 is assumed before the first listed time. The function is assumed constant beyond the final time listed in the table.
   * `values` : `[[t_0, t_1, ... , t_n], [y_0, y_1, ... , y_n]]` in which $t_i$ are a list of increasing times and $y_i$ are the corresponding value at that time.
-  * RAFT indexes all times $t_i$ to ensure that timesteps occur at those specific times and the timestepping code does not step over them.
+  * URSON indexes all times $t_i$ to ensure that timesteps occur at those specific times and the timestepping code does not step over them.
 * `function`: `"external"`
   * The value is set by an external simulator at each coupling step through the [Coupling API](#coupling-api).
   * Requires a `label`, unique among all labeled groups. Allowed types: `hydraulics` `"pressure"` or `"flux"`, and `thermal` `"temperature"`. `constraints` are allowed on a `"flux"` group.
   * A flow rate is given to the API as a total for the group in kg/s and spread over the group's nodes, line or face.
   * `interpolation` *(string, default: `"step"`)*: `"step"` holds the new value over the whole coupling step; `"linear"` ramps from the last accepted value to the new one. The first coupling step is always stepwise.
-  * `values` is optional; if given, it is used as a constant when the config is run directly with `uv run -m geg_raft`.
+  * `values` is optional; if given, it is used as a constant when the config is run directly with `uv run -m urson`.
 
 **Label Specification (Optional):**
 Flow boundary condition groups can optionally be marked with a `label: "groupname"` entry. If they are marked with a label, the group pressure, flow, and temperatures will be output to *outflow.log* in the output directory. Outputs from each group are summarized as:
@@ -430,12 +430,12 @@ Numerical solver controls
   * **`NR_step`** *(float, default: `1.0`)*: Newton-Raphson step/line-search size; scales each iteration's solution update before any Aitken relaxation is applied.
 
 ## Coupling API
-`raft.RaftModel` couples RAFT to an external simulator running in the same Python process that sets the boundary conditions. The RaftModel relies on the external simulator to determine when a coupling timestep is converged and requires an explicit call to accept the trial state and proceed to the next timestep. Every `solve` restarts from the last accepted state, so it can be repeated as often as needed.
+`urson.UrsonModel` couples URSON to an external simulator running in the same Python process that sets the boundary conditions. The UrsonModel relies on the external simulator to determine when a coupling timestep is converged and requires an explicit call to accept the trial state and proceed to the next timestep. Every `solve` restarts from the last accepted state, so it can be repeated as often as needed.
 
 ```python
-import geg_raft as raft
+import urson
 
-model = raft.RaftModel("config_example_AGS_coupled.yaml", t_start=0.0)
+model = urson.UrsonModel("config_example_AGS_coupled.yaml", t_start=0.0)
 for t_start, t_end in coupling_steps:
     while not converged:
         bcs = {"inlet": {"p": p_in, "T": T_in, "q": q_in}, "outlet": {"p": p_out, "T": T_out, "q": q_out}}
@@ -444,13 +444,13 @@ for t_start, t_end in coupling_steps:
     model.get_fresh()  # accept the step and write its output
 ```
 
-* **`RaftModel(config_name, t_start, config_dir=None, verbosity="full")`**: preprocesses the config, assigns initial conditions at `t_start` and writes output frame 0. The config's `t_start` is replaced and its `t_end` is unused. `verbosity` takes `"quiet"`, `"lite"` or `"full"`, as for `--verbosity`.
+* **`UrsonModel(config_name, t_start, config_dir=None, verbosity="full")`**: preprocesses the config, assigns initial conditions at `t_start` and writes output frame 0. The config's `t_start` is replaced and its `t_end` is unused. `verbosity` takes `"quiet"`, `"lite"` or `"full"`, as for `--verbosity`.
 * **`solve(t_start, t_end, bcs)`**: advances from the last accepted state to exactly `t_end` and returns the boundary values there. `t_start` must equal the last accepted time.
-  * `bcs` must contain every label of a group with an [`"external"`](#boundary_conditions) field, and only those. Each entry gives `p` (Pa), `T` (K) and `q` (kg/s, positive into the domain); RAFT uses the ones matching the group's types and ignores the rest.
+  * `bcs` must contain every label of a group with an [`"external"`](#boundary_conditions) field, and only those. Each entry gives `p` (Pa), `T` (K) and `q` (kg/s, positive into the domain); URSON uses the ones matching the group's types and ignores the rest.
   * Returns, for each label, `p` and `T` (arithmetic mean over the group's nodes, not flow-weighted), `q` (summed over the nodes, kg/s, positive into the domain) and `mode`, the active hydraulic condition: `"flux"`, `"pressure"` (for a pressure group, or a flux group held at a pressure [constraint](#boundary_conditions)) or `"none"` for a thermal-only group.
-  * If the solver fails at `timestep_min`, `solve` raises `raft.subsurface.TimestepError` and the accepted state is unchanged, so the step can be retried, for example with a shorter coupling step.
+  * If the solver fails at `timestep_min`, `solve` raises `urson.subsurface.TimestepError` and the accepted state is unchanged, so the step can be retried, for example with a shorter coupling step.
 * **`get_fresh()`**: accepts the last `solve` and writes one output frame at its end time, so `output_frequency` counts coupling steps. Calling it without a new `solve` raises an error.
-* **`solve_stats`**: what the last `solve` did internally, as `raft.subsurface.StepStats`:
+* **`solve_stats`**: what the last `solve` did internally, as `urson.subsurface.StepStats`:
   * `accepted_steps` and `dt_accepted`: the number and sizes of the internal timesteps taken.
   * `attempts`: every timestep solve, including rejected ones; `cut_extrapolation` and `cut_newton` count rejections for temperature extrapolation error and Newton–Raphson failure.
   * `constraint_switches`: extra solves after a wellbore constraint switched. `dt_min_proceeds`: steps accepted at `timestep_min` despite an error above tolerance.
@@ -458,13 +458,13 @@ for t_start, t_end in coupling_steps:
 * **`well_profiles()`**: one `WellProfile` per well, for the pending trial, or else the last accepted step. Nodes run from the well's first alignment point: `s` (distance along the well), `coords`, `p`, `T` and `inside` (whether the node lies in the rock domain). Element values sit at `s_mid`: `q` (mass flow rate in the direction of increasing `s`, kg/s), `reynolds` and `heat_transfer_coefficient` (well to rock). These are the same values written to `Well.vtk`.
 
 Notes:
-* RAFT chooses its own timesteps inside each coupling step and lands exactly on `t_end`. A coupling step longer than the internal timestep takes several internal steps, and each `solve` repeats all of them, so the iteration cost grows with the number of internal steps per coupling step.
-* `run.log` is written only while RAFT's own calls run; anything the external simulator prints is not captured.
+* URSON chooses its own timesteps inside each coupling step and lands exactly on `t_end`. A coupling step longer than the internal timestep takes several internal steps, and each `solve` repeats all of them, so the iteration cost grows with the number of internal steps per coupling step.
+* `run.log` is written only while URSON's own calls run; anything the external simulator prints is not captured.
 * `scripts/coupling_example.py` runs the AGS example against a simple plant heat exchanger: `uv run python scripts/coupling_example.py`.
 
 ## Mesh generation
 
-Gmsh is not a part of RAFT, but to simplify mesh generation the script `scripts/raft_to_geo.py` is provided which generates a Gmsh `.geo` and `.msh` files. Gmsh is not provided with raft and requires separate download and installation. Meshing by hand or from another source is still supported, this script is provided as a convenient option to keep the mesh and config files synchronized. The script `raft_to_geo.py` reads the config file and generates corresponding files to ensure that the mesh contains discretized boundary condition geometries, fractures, and region boundaries:
+Gmsh is not a part of URSON, but to simplify mesh generation the script `scripts/urson_to_geo.py` is provided which generates a Gmsh `.geo` and `.msh` files. Gmsh is not provided with URSON and requires separate download and installation. Meshing by hand or from another source is still supported, this script is provided as a convenient option to keep the mesh and config files synchronized. The script `urson_to_geo.py` reads the config file and generates corresponding files to ensure that the mesh contains discretized boundary condition geometries, fractures, and region boundaries:
   - nodes are placed exactly where `coords` boundary conditions exist
   - element edges are placed exactly along the specifications of `lines`, fracture lines and faces in 2D and 3D respectively, well alignments in 3D, and region boundary edge lines and faces in 2D and 3D respectively
 
@@ -481,7 +481,7 @@ uv run just geo config_example_2D -o 2D_generated
 
 This generates `config/2D_generated.geo` and the matching `.msh` using the specifications from `config_example_2D`. The file name defaults to the name specified in [mesh: file](#mesh), unless an alternative name is passed with the flag `-o **alternative name**`. Existing files are never overwritten without `-f` flag.
 
-The ```just geo``` recipe runs `uv run --with Gmsh scripts/raft_to_geo.py <config> --mesh`, which pulls in Gmsh for that command only, and passes any extra flags through. Script names default to `config/<config name>.yaml`. The `.msh` output is Version 2.2 ASCII with T3 triangles in 2D and tetrahedra in 3D. Quadrilateral Q4 elements can be specified in 2D with `--quads`. `raft_to_geo.py` does not support meshing arbitrary hexahedral B8 elements, but they are supported by RAFT if supplied by custom meshing.
+The ```just geo``` recipe runs `uv run --with Gmsh scripts/urson_to_geo.py <config> --mesh`, which pulls in Gmsh for that command only, and passes any extra flags through. Script names default to `config/<config name>.yaml`. The `.msh` output is Version 2.2 ASCII with T3 triangles in 2D and tetrahedra in 3D. Quadrilateral Q4 elements can be specified in 2D with `--quads`. `urson_to_geo.py` does not support meshing arbitrary hexahedral B8 elements, but they are supported by URSON if supplied by custom meshing.
 
 ### `domain`
 The outer boundary, required by the script. `box` takes two opposite corners; `polyhedron`, `sphere` and `cylinder` take the same values as the equivalent [region](#regions) shapes.
@@ -532,7 +532,7 @@ Region boundaries are refined according to their proximity to fractures, wells a
 
 ## Project Structure
 ```
-└── tango-reservoir-simulator
+└── urson
     ├── README.md
     ├── CONTRIBUTING.md
     ├── CHANGELOG.md
@@ -548,11 +548,11 @@ Region boundaries are refined according to their proximity to fractures, wells a
     ├── scripts/
     │   ├── coupling_example.py
     │   ├── debug_fracture_angles.py
-    │   ├── raft_to_geo.py
+    │   ├── urson_to_geo.py
     │   ├── plot_fluid_props.py
     │   └── plot_fluid_props_functionofpressure.py
     ├── src/
-    │   └── geg_raft/
+    │   └── urson/
     │       ├── __init__.py
     │       ├── __main__.py
     │       ├── api.py
@@ -591,10 +591,10 @@ View [CONTRIBUTING.md](./CONTRIBUTING.md) and install the git hooks: `uv run pre
 
 ## Citation
 
-If RAFT contributes to your work, please cite it using the metadata in [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button for it.
+If URSON contributes to your work, please cite it using the metadata in [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button for it.
 
 ## License
 
 Copyright © 2026 ETH Zurich. Author: Bruce Gee, Geothermal Energy and Geofluids (GEG) group, Department of Earth and Planetary Sciences. Maintainer: Chad Baker.
 
-RAFT is licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE).
+URSON is licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE).

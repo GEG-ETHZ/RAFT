@@ -1,10 +1,10 @@
 mesh:
   file: box_well.msh
   dimensions: 3
-  domain:  # outer boundary, used by scripts/raft_to_geo.py
+  domain:  # outer boundary, used by scripts/urson_to_geo.py
       shape: "box"
       values: [[0,0,0], [100, 100, 100]]
-  sizing:  # element sizes, used by scripts/raft_to_geo.py
+  sizing:  # element sizes, used by scripts/urson_to_geo.py
     outer: 25
     bc: 1
     well: [[1,1],[2, 2]]

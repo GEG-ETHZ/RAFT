@@ -12,9 +12,9 @@ import numpy as np
 import pytest
 import yaml
 
-from geg_raft.physics import DomainPhysics, Physics
-from geg_raft.preprocessing import DEFAULTS, _apply_defaults, _parse_physics
-from geg_raft.subsurface import main
+from urson.physics import DomainPhysics, Physics
+from urson.preprocessing import DEFAULTS, _apply_defaults, _parse_physics
+from urson.subsurface import main
 
 CASE_DIR = Path(__file__).parent / "test_configs"
 

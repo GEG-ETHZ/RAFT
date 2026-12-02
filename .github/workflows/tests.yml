@@ -46,7 +46,7 @@ jobs:
 
   newer-python:
     # Development runs on Python 3.11 with uv.lock (the jobs above), but
-    # requires-python also allows newer versions. Install RAFT the way a PyPI
+    # requires-python also allows newer versions. Install URSON the way a PyPI
     # user does, resolving the newest allowed dependencies rather than the
     # lock, so a dependency release that breaks it shows up here first.
     name: tests (python ${{ matrix.python }})

@@ -32,7 +32,7 @@ $$p(z) = p_0 + \frac{\mu\, q_p}{k_1}\,z \quad (z \le z_I), \qquad p(z) = p(z_I) 
 
 with subscript 1 denoting the lower layer.
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Heterogeneous Conduction and Flow — Temperature](figures/verification/heterogeneous_T.png)
 _Heterogeneous Conduction and Flow: temperature_
@@ -60,7 +60,7 @@ $$e = \sum_i \left(\frac{T_i^{ex}-T_i}{T_i^{ex}}\right)^2 + \sum_i \left(\frac{p
 $$T(r) = T_o - \frac{q_T R_i}{\lambda}\ln\frac{r}{R_o}, \qquad p(r) = p_o - \frac{\mu\, q_p R_i}{k}\ln\frac{r}{R_o}$$
 
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Axisymmetric Conduction and Flow — Temperature](figures/verification/axisymmetry_T.png)
 _Axisymmetric Conduction and Flow: temperature_
@@ -92,7 +92,7 @@ $$\frac{T(z)-T_0}{T_L-T_0} = \frac{e^{\mathrm{Pe}\,z/L}-1}{e^{\mathrm{Pe}}-1}, \
 
 With SUPG stabilization, the nodal values should be close to exact.
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Advection–Diffusion — Normalized temperature](figures/verification/advection_T.png)
 _Advection–Diffusion: normalized temperature_
@@ -123,7 +123,7 @@ $$\frac{dp}{dz} = -\frac{\mu\big(p(z),T(z)\big)}{k}\,v, \qquad p(0)=p_0$$
 
 This ODE is integrated with the trapezoidal rule on a fine grid. Because $\mu$ depends on $p$, a fixed-point iteration (three passes) makes the viscosity and pressure consistent with each other.
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Non-linear Viscosity — Temperature](figures/verification/nl_viscosity_T.png)
 _Non-linear Viscosity: temperature_
@@ -161,7 +161,7 @@ The analytical solution becomes
 
 $$ p - p_0 = \rho_0 g L \left( \left(\frac{p_L - p_0}{\rho_0 g L} - \left( \frac{1}{2} \alpha_f \Delta T -1 \right) \right) \frac{\ln(1 - \alpha_f \Delta T \frac{z}{L})}{\ln(1 - \alpha_f \Delta T)} + \left( \frac{1}{2} \alpha_f \Delta T \frac{z}{L} -1 \right) \frac{z}{L}\right)$$
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Buoyancy — Pressure](figures/verification/buoyancy_p.png)
 _Buoyancy: pressure_
@@ -194,7 +194,7 @@ $$T(s) = T_0 + \left(T_m - T_0 + \frac{\Phi}{h_c \pi D}\right)\left(1 - e^{-\fra
 
 The frictional term is negligible at the test's flow rate.
 
-**Comparison.** Analytical and finite element (RAFT) nodal solutions.
+**Comparison.** Analytical and finite element (URSON) nodal solutions.
 
 ![Wellbore Heat Exchange — Fluid temperature along the well](figures/verification/well_convection_T.png)
 _Wellbore Heat Exchange: fluid temperature along the well_

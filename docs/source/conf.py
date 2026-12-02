@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich
 # SPDX-License-Identifier: Apache-2.0
 
-project = "RAFT"
+project = "URSON"
 copyright = "2026 ETH Zurich"
 author = "Geothermal Energy and Geofluids Group, ETH Zurich"
 

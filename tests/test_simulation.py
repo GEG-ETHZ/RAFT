@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich
 # SPDX-License-Identifier: Apache-2.0
 
-"""Test subsurface simulator for TANGO."""
+"""Test the URSON subsurface simulator."""
 
 import sys
 from pathlib import Path
@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 import tests.test_checks as test_checks
-from geg_raft.preprocessing import preprocessing
-from geg_raft.subsurface import main
+from urson.preprocessing import preprocessing
+from urson.subsurface import main
 
 
 def _test_data_dir() -> Path:

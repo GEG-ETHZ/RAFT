@@ -61,9 +61,9 @@ check: fmt lint typecheck test
 leaks:
     uv run prek run --hook-stage manual gitleaks-history
 
-# Generate config/<mesh>.geo and .msh from a RAFT config, e.g. `just geo config_example_2D -o 2D_generated`
+# Generate config/<mesh>.geo and .msh from a URSON config, e.g. `just geo config_example_2D -o 2D_generated`
 geo config *args:
-    uv run --with gmsh scripts/raft_to_geo.py {{config}} --mesh {{args}}
+    uv run --with gmsh scripts/urson_to_geo.py {{config}} --mesh {{args}}
 
 # Regenerate the verification.md comparison figures into figures/verification
 verification-figures:

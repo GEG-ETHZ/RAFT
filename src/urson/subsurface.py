@@ -968,14 +968,16 @@ def main(  # noqa
     progress = verbosity == "lite"
 
     if config_name is None:
-        parser = argparse.ArgumentParser(description="RAFT - Reservoir Analysis for TANGO")
+        parser = argparse.ArgumentParser(
+            description="URSON - Underground Reservoir Simulator with Open-source Numerics"
+        )
         parser.add_argument("config", help="Name of the config file (e.g. config_example.yaml) in CONFIG_DIR")
         args = parser.parse_args()
         config_name = args.config
 
     with RunLogger() as run_logger:
         if detailed:
-            print("RAFT - RESERVOIR ANALYSIS FOR TANGO \n")
+            print("URSON - UNDERGROUND RESERVOIR SIMULATOR WITH OPEN-SOURCE NUMERICS \n")
             print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
             print("Beginning simulation " + config_name + "\n")
 

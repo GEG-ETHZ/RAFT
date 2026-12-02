@@ -824,7 +824,7 @@ def _write_matrix_output(
 
     write_mesh2vtk(
         filename,
-        "TANGO",
+        "URSON",
         mesh["nodes"],
         mesh["conn"],
         scalardata_point,
@@ -869,7 +869,7 @@ def _write_fracture_output(
 
     write_mesh2vtk(
         filename,
-        "TANGO",
+        "URSON",
         mesh["fracture_mesh"]["nodes"],
         mesh["fracture_mesh"]["conn"],
         scalardata_point,
@@ -915,7 +915,7 @@ def _write_well_output(
 
     write_mesh2vtk(
         filename,
-        "TANGO",
+        "URSON",
         wmesh["nodes"],
         wmesh["conn"],
         scalar_data_point=scalardata_point,
@@ -944,7 +944,7 @@ def _export_domain_wells(io_path: str, mesh: dict[str, Any], material: dict[str,
 
     write_mesh2vtk(
         filename,
-        "TANGO",
+        "URSON",
         wmesh["nodes"],
         wmesh["conn"],
         scalar_data_cell=scalardata_cell,
@@ -983,7 +983,7 @@ def export_domain_properties(
 
     write_mesh2vtk(
         filename,
-        "TANGO",
+        "URSON",
         mesh["nodes"],
         mesh["conn"],
         scalar_data_point=scalardata_point,

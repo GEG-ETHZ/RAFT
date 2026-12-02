@@ -2,8 +2,8 @@
 
 ## Branching Strategy
 
-RAFT has one persistent branch, `main`, and no integration branch: few people
-work on RAFT at the same time, so topic branches merge straight into `main`.
+URSON has one persistent branch, `main`, and no integration branch: few people
+work on URSON at the same time, so topic branches merge straight into `main`.
 
 | Branch | Created from | Merges into |
 |---|---|---|
@@ -93,7 +93,7 @@ associated MR number in the **body** (not the heading) for traceability.
 | **Post-1.0** | Optional | **Required** |
 
 **Pre-1.0 rationale**: Before the first release the changelog is the primary
-record of what TANGO is becoming. Every merge into `main` represents a
+record of what URSON is becoming. Every merge into `main` represents a
 meaningful, reviewable change that an end-user or future contributor will want
 to understand, so an entry is expected.
 
@@ -177,7 +177,7 @@ The `CHANGELOG.md` footer will then look like:
 
 ## License headers
 
-RAFT is licensed under Apache-2.0 and follows the [REUSE](https://reuse.software/) specification. Every Python file starts with:
+URSON is licensed under Apache-2.0 and follows the [REUSE](https://reuse.software/) specification. Every Python file starts with:
 
 ```python
 # SPDX-FileCopyrightText: 2026 ETH Zurich
@@ -188,7 +188,7 @@ A shebang line, if any, stays above them. Other files are covered by the file-ty
 
 ## Cutting a release
 
-Every release goes to [TestPyPI](https://test.pypi.org/project/geg-raft/) first and to [PyPI](https://pypi.org/project/geg-raft/) only after the TestPyPI upload installs and runs. PyPI never accepts the same version twice, so a broken upload there can't be replaced. Tags carry a `v` prefix. [`.github/workflows/release.yml`](.github/workflows/release.yml) does the uploads with PyPI Trusted Publishing, so no API token is stored anywhere.
+Every release goes to [TestPyPI](https://test.pypi.org/project/urson/) first and to [PyPI](https://pypi.org/project/urson/) only after the TestPyPI upload installs and runs. PyPI never accepts the same version twice, so a broken upload there can't be replaced. Tags carry a `v` prefix. [`.github/workflows/release.yml`](.github/workflows/release.yml) does the uploads with PyPI Trusted Publishing, so no API token is stored anywhere.
 
 1. Check that `## [In Development]` in `CHANGELOG.md` covers the release, then rename it to `## [X.Y.Z] — YYYY-MM-DD` and set `version` and `date-released` in `CITATION.cff`.
 2. Bump `version` in `pyproject.toml` through a pull request, and merge it into `main`.
@@ -204,8 +204,8 @@ Every release goes to [TestPyPI](https://test.pypi.org/project/geg-raft/) first 
 5. Install the TestPyPI upload in a fresh directory and check it runs. The extra index supplies the dependencies, which are not on TestPyPI:
 
    ```bash
-   uv venv && uv pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ --index-strategy unsafe-best-match geg-raft==X.Y.Z
-   uv run python -c "import geg_raft"
+   uv venv && uv pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ --index-strategy unsafe-best-match urson==X.Y.Z
+   uv run python -c "import urson"
    ```
 
 6. If it works, approve the waiting `publish to PyPI` job in the workflow run (Actions → release). The same files go to PyPI. If it doesn't, leave the job unapproved, fix the problem, and release the next patch version; that version number is spent on TestPyPI.
@@ -213,5 +213,5 @@ Every release goes to [TestPyPI](https://test.pypi.org/project/geg-raft/) first 
 
 ### One-time setup
 
-- On [pypi.org](https://pypi.org/manage/account/publishing/) and [test.pypi.org](https://test.pypi.org/manage/account/publishing/), add a trusted publisher for the project: owner `GEG-ETHZ`, repository `RAFT`, workflow `release.yml`, environment `pypi` on PyPI and `testpypi` on TestPyPI. Before the first upload this is a "pending publisher", which also reserves the name.
+- On [pypi.org](https://pypi.org/manage/account/publishing/) and [test.pypi.org](https://test.pypi.org/manage/account/publishing/), add a trusted publisher for the project: owner `GEG-ETHZ`, repository `URSON`, workflow `release.yml`, environment `pypi` on PyPI and `testpypi` on TestPyPI. Before the first upload this is a "pending publisher", which also reserves the name.
 - In the repository's Settings → Environments, create `testpypi` with no protection rules and `pypi` with a required reviewer.

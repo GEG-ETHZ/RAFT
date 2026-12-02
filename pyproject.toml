@@ -1,7 +1,7 @@
 [project]
-name = "geg-raft"
-version = "0.2.1"
-description = "THM simulator for native coupling with TANGO"
+name = "urson"
+version = "0.3.0"
+description = "Finite element simulator for coupled fluid flow and heat transport in geologic reservoirs"
 authors = [{name = "Geothermal Energy and Geofluids Group, ETH Zurich", email = "chad.baker@eaps.ethz.ch"}]
 maintainers = [{name = "Chad Baker", email = "chad.baker@eaps.ethz.ch"}]
 license = "Apache-2.0"
@@ -27,9 +27,9 @@ dependencies = [
     ]
 
 [project.urls]
-Repository = "https://github.com/GEG-ETHZ/RAFT"
-Changelog = "https://github.com/GEG-ETHZ/RAFT/blob/main/CHANGELOG.md"
-Issues = "https://github.com/GEG-ETHZ/RAFT/issues"
+Repository = "https://github.com/GEG-ETHZ/URSON"
+Changelog = "https://github.com/GEG-ETHZ/URSON/blob/main/CHANGELOG.md"
+Issues = "https://github.com/GEG-ETHZ/URSON/issues"
 
 
 [dependency-groups]   # e.g. uv add --group dev ruff
@@ -72,7 +72,7 @@ include = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/geg_raft"]
+packages = ["src/urson"]
 
 [tool.ruff]
 target-version = "py311"
@@ -108,7 +108,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["geg_raft"]
+known-first-party = ["urson"]
 
 [tool.ruff.lint.per-file-ignores]   # otherwise ruff shows "imported but unused" error
 "__init__.py" = ["F401"]

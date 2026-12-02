@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from geg_raft.subsurface import TimestepError, _clamp_to_critical, _update_time
+from urson.subsurface import TimestepError, _clamp_to_critical, _update_time
 
 
 def _controls() -> dict[str, Any]:

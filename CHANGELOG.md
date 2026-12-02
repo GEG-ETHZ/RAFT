@@ -1,12 +1,13 @@
 # Changelog
 
-All notable changes to RAFT are documented here.
-RAFT does not yet follow [Semantic Versioning](https://semver.org/) — everything is
+All notable changes to URSON (formerly RAFT) are documented here.
+URSON does not yet follow [Semantic Versioning](https://semver.org/) — everything is
 pre-release. Starting with `1.0.0`, the project will follow SemVer strictly.
 
-## [In Development]
+## [0.3.0] — 2026-12-02
 
-Prepares RAFT for its public, open-source release (#18).
+Prepares the project for its public, open-source release (#18) under its new
+name, URSON — Underground Reservoir Simulator with Open-source Numerics.
 
 ### Added
 
@@ -21,6 +22,11 @@ Prepares RAFT for its public, open-source release (#18).
 
 ### Changed
 
+- **Renamed RAFT to URSON** — the PyPI distribution is `urson` (was
+  `geg-raft`, never published), the import package is `urson` (was
+  `geg_raft`), `RaftModel` is now `UrsonModel`, `scripts/raft_to_geo.py` is
+  now `scripts/urson_to_geo.py`, and the repository is `GEG-ETHZ/URSON`. Mentions of TANGO are gone,
+  including the `"TANGO"` title in VTK output files, which is now `"URSON"`.
 - **Copyright notice** — ETH Zurich is the copyright holder, in `NOTICE`, the
   README and the docs; every Python file starts with the two SPDX lines
   instead of the long license header.
@@ -73,6 +79,6 @@ adds solver diagnostics and well profiles to the coupling API.
 ---
 
 <!-- Version comparison links — verify and update when cutting a release -->
-[In Development]: https://github.com/GEG-ETHZ/RAFT/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/GEG-ETHZ/RAFT/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/GEG-ETHZ/RAFT/tree/v0.2.0
+[In Development]: https://github.com/GEG-ETHZ/URSON/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/GEG-ETHZ/URSON/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/GEG-ETHZ/URSON/tree/v0.2.0

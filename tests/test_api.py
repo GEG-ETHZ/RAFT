@@ -11,11 +11,11 @@ import numpy as np
 import pytest
 import yaml
 
-import geg_raft.api
-import geg_raft.subsurface
-from geg_raft.api import RaftModel
-from geg_raft.preprocessing import _validate_external_groups
-from geg_raft.subsurface import TimestepError, main
+import urson.api
+import urson.subsurface
+from urson.api import UrsonModel
+from urson.preprocessing import _validate_external_groups
+from urson.subsurface import TimestepError, main
 
 CONFIG_DIR = Path(__file__).parent / "test_configs"
 DT = 100.0
@@ -44,7 +44,7 @@ def _failing_advance(*_args: Any, **_kwargs: Any) -> None:
     raise TimestepError("forced")
 
 
-def _trial(model: RaftModel) -> dict[str, Any]:
+def _trial(model: UrsonModel) -> dict[str, Any]:
     return model._trial.primary_variables
 
 
@@ -53,7 +53,7 @@ def test_fixed_coupling_steps_match_batch_run_exactly(tmp_path: Path) -> None:
     config_name = _transient_config(tmp_path)
     batch, _ = main(config_name=config_name, config_dir=tmp_path, verbosity="quiet")
 
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     for k in range(5):
         model.solve(k * DT, (k + 1) * DT, {})
         if k < 4:
@@ -63,7 +63,7 @@ def test_fixed_coupling_steps_match_batch_run_exactly(tmp_path: Path) -> None:
 
 def test_repeated_solve_is_identical(tmp_path: Path) -> None:
     config_name = _transient_config(tmp_path)
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     model.solve(0.0, 2 * DT, {})
     first = _trial(model)
     model.solve(0.0, 2 * DT, {})
@@ -72,7 +72,7 @@ def test_repeated_solve_is_identical(tmp_path: Path) -> None:
 
 def test_misuse_raises(tmp_path: Path) -> None:
     config_name = _transient_config(tmp_path)
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     with pytest.raises(RuntimeError, match="No trial state"):
         model.get_fresh()
 
@@ -89,14 +89,14 @@ def test_misuse_raises(tmp_path: Path) -> None:
 def test_timestep_error_keeps_current_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A failed solve leaves no trial, and the next solve starts from the unchanged current state."""
     config_name = _transient_config(tmp_path)
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     model.solve(0.0, DT, {})
     model.get_fresh()
     model.solve(DT, 2 * DT, {})
     expected = _trial(model)
 
     with monkeypatch.context() as patch:
-        patch.setattr(geg_raft.api, "advance", _failing_advance)
+        patch.setattr(urson.api, "advance", _failing_advance)
         with pytest.raises(TimestepError):
             model.solve(DT, 2 * DT, {})
     assert not model._trial_pending
@@ -130,7 +130,7 @@ def test_external_stepwise_matches_constant_batch_run(tmp_path: Path) -> None:
     """External inputs equal to the constant config values reproduce the batch run bitwise."""
     batch, _ = main(config_name=_transient_config(tmp_path), config_dir=tmp_path, verbosity="quiet")
 
-    model = RaftModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
     for k in range(5):
         results = model.solve(k * DT, (k + 1) * DT, {"inlet": INLET, "outlet": OUTLET})
         if k < 4:
@@ -163,7 +163,7 @@ def test_external_linear_matches_table_batch_run(tmp_path: Path) -> None:
     batch, _ = main(config_name="table.yaml", config_dir=tmp_path, verbosity="quiet")
 
     # First step is stepwise at 310 K, the second ramps 310 -> 330 K over two internal steps
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     model.solve(0.0, 200.0, {"inlet": {**INLET, "T": 310.0}, "outlet": OUTLET})
     model.get_fresh()
     model.solve(200.0, 400.0, {"inlet": {**INLET, "T": 330.0}, "outlet": OUTLET})
@@ -182,7 +182,7 @@ def test_external_flow_rate_is_total_over_face_group(tmp_path: Path) -> None:
     face["hydraulics"]["function"] = "external"
     (tmp_path / config_name).write_text(yaml.safe_dump(config))
 
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     results = model.solve(0.0, 1.0, {"face": {"p": 0.0, "T": 0.0, "q": -2.0e-3}})
     assert results["face"]["q"] == pytest.approx(-2.0e-3, rel=1e-10)
     assert results["face"]["mode"] == "flux"
@@ -193,7 +193,7 @@ def test_external_pressure_constraint_switches_mode(tmp_path: Path) -> None:
     using the latest input, not the config value."""
     p_max = OUTLET["p"] + 0.8  # below the 1.6 Pa needed to drive the requested flow
     config_name = _external_config(tmp_path, constraints={"maximum_pressure": p_max})
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
 
     limited = model.solve(0.0, DT, {"inlet": INLET, "outlet": OUTLET})["inlet"]
     assert limited["mode"] == "pressure"
@@ -208,7 +208,7 @@ def test_external_pressure_constraint_switches_mode(tmp_path: Path) -> None:
 
 
 def test_external_input_errors(tmp_path: Path) -> None:
-    model = RaftModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
     with pytest.raises(ValueError, match="missing: \\['outlet'\\]"):
         model.solve(0.0, DT, {"inlet": INLET})
     with pytest.raises(ValueError, match="not external: \\['other'\\]"):
@@ -249,7 +249,7 @@ def test_external_group_validation(second: dict[str, Any], message: str) -> None
 
 
 # ----- Diagnostics
-PERFORM_TIME_INTEGRATION = geg_raft.subsurface._perform_time_integration
+PERFORM_TIME_INTEGRATION = urson.subsurface._perform_time_integration
 
 
 class _FailFirstAttempt:
@@ -272,9 +272,9 @@ def test_solve_stats_count_steps_and_cuts(tmp_path: Path, monkeypatch: pytest.Mo
     config = yaml.safe_load((tmp_path / config_name).read_text())
     config["simulation"]["timestep_min"] = 10.0
     (tmp_path / config_name).write_text(yaml.safe_dump(config))
-    monkeypatch.setattr(geg_raft.subsurface, "_perform_time_integration", _FailFirstAttempt())
+    monkeypatch.setattr(urson.subsurface, "_perform_time_integration", _FailFirstAttempt())
 
-    model = RaftModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(config_name, 0.0, config_dir=tmp_path, verbosity="quiet")
     model.solve(0.0, T_END, {})
     stats = model.solve_stats
 
@@ -287,7 +287,7 @@ def test_solve_stats_count_steps_and_cuts(tmp_path: Path, monkeypatch: pytest.Mo
 
 def test_well_profile_follows_the_well(tmp_path: Path) -> None:
     """Nodes run from the well head, values match the solution, and steady flow carries the inlet rate."""
-    model = RaftModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
+    model = UrsonModel(_external_config(tmp_path), 0.0, config_dir=tmp_path, verbosity="quiet")
     model.solve(0.0, DT, {"inlet": INLET, "outlet": OUTLET})
     (profile,) = model.well_profiles()
 
