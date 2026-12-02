@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
 
-from geg_raft.preprocessing import load_config
+from urson.preprocessing import load_config
 
 
 def _bc_value(config: dict[str, Any], field: str, bc_type: str, index: int) -> float:
@@ -303,7 +303,7 @@ def check_advection(
     if plot_on:
         plt.figure()
         plt.plot(x, T_exact, "r-", label="exact")
-        plt.plot(d_1 / L, T[line_1], "ko", label="RAFT")
+        plt.plot(d_1 / L, T[line_1], "ko", label="URSON")
         plt.xlabel("z/L")
         plt.ylabel(r"$(T - T_0)/(T_L - T_0)$")
         plt.title(test_name)
@@ -378,7 +378,7 @@ def check_buoyancy(
     if plot_on:
         plt.figure()
         plt.plot(x, p_exact, "r-", label="exact")
-        plt.plot(d_1 / L, p[line_1], "ko", label="RAFT")
+        plt.plot(d_1 / L, p[line_1], "ko", label="URSON")
         plt.xlabel("z/L")
         plt.ylabel("p (Pa)")
         plt.title(test_name)
@@ -471,7 +471,7 @@ def check_heterogeneous(
     if plot_on:
         plt.figure()
         plt.plot(d_1, T_ex, "r-", label="exact")
-        plt.plot(d_1, T[line_1], "ko", label="RAFT")
+        plt.plot(d_1, T[line_1], "ko", label="URSON")
         plt.xlabel("z (m)")
         plt.ylabel("T")
         plt.title(test_name)
@@ -497,7 +497,7 @@ def check_heterogeneous(
     if plot_on:
         plt.figure()
         plt.plot(d_1, p_ex, "b-", label="exact")
-        plt.plot(d_1, p[line_1], "ko", label="RAFT")
+        plt.plot(d_1, p[line_1], "ko", label="URSON")
         plt.xlabel("z (m)")
         plt.ylabel("p (Pa)")
         plt.title(test_name)
@@ -526,7 +526,7 @@ def check_NL_viscosity(
     temperature distribution to find the viscosity distribution and numerically
     integrate to find the semi-analytical pressure distribution.
     """
-    from geg_raft.matprops import get_viscosity
+    from urson.matprops import get_viscosity
 
     # Set tolerance
     tol = 1.0e-3
@@ -587,7 +587,7 @@ def check_NL_viscosity(
     if plot_on:
         plt.figure()
         plt.plot(x, T_exact, "r-", label="exact")
-        plt.plot(d_1 / L, T[line_1], "ko", label="RAFT")
+        plt.plot(d_1 / L, T[line_1], "ko", label="URSON")
         plt.xlabel("z/L")
         plt.ylabel("T (K)")
         plt.title(test_name)
@@ -595,7 +595,7 @@ def check_NL_viscosity(
 
         plt.figure()
         plt.plot(x, visc_exact, "r--", label="exact")
-        plt.plot(d_1 / L, visc_approx, "ko", label="RAFT")
+        plt.plot(d_1 / L, visc_approx, "ko", label="URSON")
         plt.xlabel("z/L")
         plt.ylabel(r"$\mu$ (Pa$\cdot$s)")
         plt.title(test_name)
@@ -603,7 +603,7 @@ def check_NL_viscosity(
 
         plt.figure()
         plt.plot(x, p_exact, "b-", label="semi-analytical")
-        plt.plot(d_1 / L, p[line_1], "ko", label="RAFT")
+        plt.plot(d_1 / L, p[line_1], "ko", label="URSON")
         plt.xlabel("z/L")
         plt.ylabel("p (Pa)")
         plt.title(test_name)
@@ -672,8 +672,8 @@ def check_axisymmetry(
     if plot_on:
         plt.figure()
         plt.plot(r, T_exact, "r-", label="exact")
-        plt.plot(d_1, T[line_1], "ko", label="RAFT, lower edge")
-        plt.plot(d_2, T[line_2], "bo", mfc="none", label="RAFT, upper edge")
+        plt.plot(d_1, T[line_1], "ko", label="URSON, lower edge")
+        plt.plot(d_2, T[line_2], "bo", mfc="none", label="URSON, upper edge")
         plt.xlabel("r (m)")
         plt.ylabel("T")
         plt.title(test_name)
@@ -697,8 +697,8 @@ def check_axisymmetry(
     if plot_on:
         plt.figure()
         plt.plot(r, p_exact, "b-", label="exact")
-        plt.plot(d_1, p[line_1], "ko", label="RAFT, lower edge")
-        plt.plot(d_2, p[line_2], "bo", mfc="none", label="RAFT, upper edge")
+        plt.plot(d_1, p[line_1], "ko", label="URSON, lower edge")
+        plt.plot(d_2, p[line_2], "bo", mfc="none", label="URSON, upper edge")
         plt.xlabel("r (m)")
         plt.ylabel("p (Pa)")
         plt.title(test_name)
@@ -823,7 +823,7 @@ def check_fracture_perpendicular_patch(
     if plot_on:
         plt.figure()
         plt.plot(x, p_exact, "ro", label="exact")
-        plt.plot(x, p, "k.", label="RAFT")
+        plt.plot(x, p, "k.", label="URSON")
         plt.xlabel("x (m)")
         plt.ylabel("p")
         plt.title(test_name)
@@ -831,7 +831,7 @@ def check_fracture_perpendicular_patch(
 
         plt.figure()
         plt.plot(x, T_exact, "ro", label="exact")
-        plt.plot(x, T, "k.", label="RAFT")
+        plt.plot(x, T, "k.", label="URSON")
         plt.xlabel("x (m)")
         plt.ylabel("T")
         plt.title(test_name)
@@ -1004,7 +1004,7 @@ def check_well_convection(
     if plot_on:
         plt.figure()
         plt.plot(x / L, T_exact, "r-", label="exact")
-        plt.plot(d_1 / L, T[line_1], "ko", label="RAFT")
+        plt.plot(d_1 / L, T[line_1], "ko", label="URSON")
         plt.xlabel("s/L")
         plt.ylabel("T (K)")
         plt.title(test_name)

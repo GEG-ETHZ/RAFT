@@ -1,10 +1,10 @@
 mesh:
   file: box_regions.msh
   dimensions: 3
-  domain:  # outer boundary, used by scripts/raft_to_geo.py
+  domain:  # outer boundary, used by scripts/urson_to_geo.py
       shape: "box"
       values: [[0,0,0], [250, 730, 450]]
-  sizing:  # element sizes, used by scripts/raft_to_geo.py
+  sizing:  # element sizes, used by scripts/urson_to_geo.py
     outer: 75
     bc: [[0.5, 5], [7.5, 50]]
   regions:

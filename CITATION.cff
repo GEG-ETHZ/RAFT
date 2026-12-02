@@ -1,11 +1,10 @@
 cff-version: 1.2.0
-message: "If RAFT contributes to your work, please cite it using these metadata."
+message: "If URSON contributes to your work, please cite it using these metadata."
 type: software
-title: "RAFT: Reservoir Analysis For TANGO"
+title: "URSON: Underground Reservoir Simulator with Open-source Numerics"
 abstract: >-
   A finite element method (FEM) simulator for coupled subsurface fluid flow
-  and heat transport in geothermal reservoirs, developed for native coupling
-  with TANGO.
+  and heat transport in geothermal reservoirs.
 authors:
   - family-names: Gee
     given-names: Bruce
@@ -20,7 +19,7 @@ contact:
 license: Apache-2.0
 version: 0.2.1
 date-released: 2026-10-23
-repository-code: "https://github.com/GEG-ETHZ/RAFT"
+repository-code: "https://github.com/GEG-ETHZ/URSON"
 keywords:
   - geothermal energy
   - reservoir simulation

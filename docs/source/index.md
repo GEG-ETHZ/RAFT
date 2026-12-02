@@ -1,4 +1,4 @@
-# RAFT Documentation
+# URSON Documentation
 
 ```{toctree}
 :maxdepth: 2

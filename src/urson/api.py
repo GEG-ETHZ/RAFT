@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich
 # SPDX-License-Identifier: Apache-2.0
 
-"""Coupling API: an external simulator drives RAFT one coupling step at a time.
+"""Coupling API: an external simulator drives URSON one coupling step at a time.
 
 Each `solve` advances a trial state from the last accepted state; `get_fresh` accepts the
 trial once the external coupling iteration has converged.
@@ -61,8 +61,8 @@ def _external_fields(BC_config: list[dict[str, Any]]) -> list[_ExternalField]:
     return fields
 
 
-class RaftModel:
-    """A RAFT simulation advanced by an external solver through trial coupling steps."""
+class UrsonModel:
+    """A URSON simulation advanced by an external solver through trial coupling steps."""
 
     def __init__(
         self,
@@ -78,7 +78,7 @@ class RaftModel:
         self._progress = verbosity == "lite"
         with RunLogger() as run_logger:
             if self.verbose:
-                print("RAFT - RESERVOIR ANALYSIS FOR TANGO (coupling API) \n")
+                print("URSON - UNDERGROUND RESERVOIR SIMULATOR WITH OPEN-SOURCE NUMERICS (coupling API) \n")
                 print("Initializing simulation " + config_name + "\n")
 
             # Load config and mesh

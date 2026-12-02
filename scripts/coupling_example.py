@@ -3,7 +3,7 @@
 
 """Example coupling loop: a plant heat exchanger cooling the AGS well loop against a cold sink.
 
-The plant sets the inlet flow rate and temperature and the outlet pressure; RAFT returns the
+The plant sets the inlet flow rate and temperature and the outlet pressure; URSON returns the
 outlet temperature. Each coupling step is iterated until the plant's reinjection temperature
 T_in = T_out - effectiveness * (T_out - T_sink) stops changing, then accepted. The temperature
 and pressure along the well at each accepted step are plotted to outputs/coupling_example_wells.png.
@@ -20,8 +20,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from geg_raft.api import RaftModel  # noqa: E402
-from geg_raft.postprocessing import WellProfile  # noqa: E402
+from urson.api import UrsonModel  # noqa: E402
+from urson.postprocessing import WellProfile  # noqa: E402
 
 DAY = 86400.0
 PLOT_PATH = Path(__file__).parent.parent / "outputs" / "coupling_example_wells.png"
@@ -65,8 +65,8 @@ def main() -> None:
 
     cp = 4250.0  # fluid specific heat, as in the config (J/kgK)
     p_out = 1.0e6
-    model = RaftModel("config_example_AGS_coupled_single.yaml", 0.0, verbosity="quiet")
-    # model = RaftModel("config_example_AGS_coupled_laterals.yaml", 0.0, verbosity="lite")
+    model = UrsonModel("config_example_AGS_coupled_single.yaml", 0.0, verbosity="quiet")
+    # model = UrsonModel("config_example_AGS_coupled_laterals.yaml", 0.0, verbosity="lite")
 
     profiles = [(0.0, model.well_profiles()[args.well])]  # initial condition
     T_in = 300.0  # initial guess for the reinjection temperature

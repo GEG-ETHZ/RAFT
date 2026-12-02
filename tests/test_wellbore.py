@@ -8,8 +8,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from geg_raft.matprops import get_EOS
-from geg_raft.subsurface import (
+from urson.matprops import get_EOS
+from urson.subsurface import (
     _assign_well_ic_from_matrix,
     _check_BC_constraints,
     _initialize_WB_checks,

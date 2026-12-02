@@ -1,10 +1,10 @@
 mesh:
   file: 2D_example.msh
   dimensions: 2
-  domain:  # outer boundary, used by scripts/raft_to_geo.py
+  domain:  # outer boundary, used by scripts/urson_to_geo.py
         shape: "box"
         values: [[-51, -50], [102, 75]]
-  sizing:  # element sizes, used by scripts/raft_to_geo.py
+  sizing:  # element sizes, used by scripts/urson_to_geo.py
       outer: 20
       frac: [[1, 1, 2], [1, 5, 20]]
       bc: [[0.5, 2], [1, 10]]

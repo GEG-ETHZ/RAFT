@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/geg-raft/
+      url: https://test.pypi.org/project/urson/
     permissions:
       id-token: write  # Trusted Publishing
     steps:
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi  # requires a reviewer's approval
-      url: https://pypi.org/project/geg-raft/
+      url: https://pypi.org/project/urson/
     permissions:
       id-token: write  # Trusted Publishing
     steps:

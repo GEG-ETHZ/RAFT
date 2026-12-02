@@ -4,10 +4,10 @@
 """Entry point for running the simulator as a module.
 
 Run a simulation:
-    uv run -m geg_raft some-config-name
+    uv run -m urson some-config-name
 
 Run the test suite:
-    uv run -m geg_raft --test
+    uv run -m urson --test
 """
 
 import argparse
@@ -15,10 +15,10 @@ from pathlib import Path
 
 
 def main() -> None:
-    """Run the TANGO geothermal simulator."""
+    """Run the URSON reservoir simulator."""
     parser = argparse.ArgumentParser(
-        prog="geg_raft",
-        description="RAFT - Reservoir Analysis for TANGO",
+        prog="urson",
+        description="URSON - Underground Reservoir Simulator with Open-source Numerics",
     )
     parser.add_argument(
         "config",
@@ -57,7 +57,7 @@ def main() -> None:
 
         sys.exit(pytest.main(["tests"]))
     elif args.config:
-        from geg_raft.subsurface import main as run_sim
+        from urson.subsurface import main as run_sim
 
         run_sim(
             config_name=args.config,
