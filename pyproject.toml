@@ -1,6 +1,6 @@
 [project]
 name = "urson"
-version = "0.2.1"
+version = "0.3.0"
 description = "Finite element simulator for coupled fluid flow and heat transport in geologic reservoirs"
 authors = [{name = "Geothermal Energy and Geofluids Group, ETH Zurich", email = "chad.baker@eaps.ethz.ch"}]
 maintainers = [{name = "Chad Baker", email = "chad.baker@eaps.ethz.ch"}]

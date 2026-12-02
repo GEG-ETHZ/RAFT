@@ -1,4 +1,4 @@
-# URSON 0.2.1 — Underground Reservoir Simulator with Open-source Numerics
+# URSON 0.3.0 — Underground Reservoir Simulator with Open-source Numerics
 
 A finite element method (FEM) simulator for coupled subsurface fluid flow and heat transport in geothermal reservoirs.
 

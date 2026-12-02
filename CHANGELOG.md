@@ -4,7 +4,7 @@ All notable changes to URSON (formerly RAFT) are documented here.
 URSON does not yet follow [Semantic Versioning](https://semver.org/) — everything is
 pre-release. Starting with `1.0.0`, the project will follow SemVer strictly.
 
-## [In Development]
+## [0.3.0] — 2026-12-02
 
 Prepares the project for its public, open-source release (#18) under its new
 name, URSON — Underground Reservoir Simulator with Open-source Numerics.

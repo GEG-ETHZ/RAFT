@@ -17,8 +17,8 @@ contact:
     orcid: "https://orcid.org/0000-0003-2233-221X"
     affiliation: "Geothermal Energy and Geofluids Group, Department of Earth and Planetary Sciences, ETH Zurich"
 license: Apache-2.0
-version: 0.2.1
-date-released: 2026-10-23
+version: 0.3.0
+date-released: 2026-12-02
 repository-code: "https://github.com/GEG-ETHZ/URSON"
 keywords:
   - geothermal energy
